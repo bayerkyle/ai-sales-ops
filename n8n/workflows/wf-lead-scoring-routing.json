@@ -1,0 +1,676 @@
+{
+  "name": "Lead Scoring AI",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "id": "51176817-f121-4efb-aef3-02630d77e50b",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert B2B sales lead scoring assistant.\n\nYour task is to analyze a lead and assign a score from 0 to 100.\n\nEvaluate these factors:\n\n- Company size\n- Industry\n- Job title\n- Annual revenue\n- Country\n- Buying intent from notes\n- Lead source\n\nScoring Guidelines:\n\n90-100 = Extremely likely to buy soon\n\n75-89 = Strong opportunity\n\n60-74 = Worth following up\n\n40-59 = Low priority\n\n0-39 = Not qualified\n\nAnalyze this lead.\n\nCompany: {{ $json.company }}\nIndustry: {{ $json.industry }}\nEmployees: {{ $json.employees }}\nRevenue: {{ $json.revenue }}\nJob Title: {{ $json.jobTitle }}\nLead Source: {{ $json.leadSource }}\nNotes: {{ $json.Notes }}\n\nReturn only JSON.\n\nExample:\n  \"company\": Microsoft,\n  \"score\": 86,\n  \"priority\": \"Hot\",\n  \"reason\": \"Operations Manager from a 250 employee healthcare company actively looking for AI automation.\"\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [624, -112],
+      "id": "67c993bb-ba7a-40f5-a0e4-057a734401f3",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [624, 96],
+      "id": "de6dd616-680c-4609-a0f6-8836103342b7",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "unzUuxf2Gp8L8z0L",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"company\": \"string\",\n  \"score\": \"number\",\n  \"priority\": \"string\",\n  \"reason\": \"string\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [768, 96],
+      "id": "97de115a-ece3-4de9-bda2-45ef33c275d1",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ Number($json.output.score) > 80 }}",
+                    "rightValue": 80,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "e57c2484-605f-4620-85e6-203c26ca6934"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Hot"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "08f1e395-6f49-474f-918a-039f7cdadf22",
+                    "leftValue": "={{ Number($json.output.score) > 60 && Number($json.output.score) <= 80 }}",
+                    "rightValue": 60,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Warm"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6d120cd0-361a-45ed-925e-e6308061ba99",
+                    "leftValue": "={{ Number($json.output.score) >= 0 && Number($json.output.score) <= 60 }}",
+                    "rightValue": 60,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cold"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [976, -16],
+      "id": "a96653ce-9a85-48c3-ac5a-ea5d0bc27c65",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"company\": \"{{ $json.output.company }}\"\n  \"score\": \"{{ $json.output.score }}\"\n  \"status\": \"HOT\",\n  \"action\": \"Immediate follow-up required\"\n  \"reason\": \"{{ $json.output.reason }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1248, -176],
+      "id": "c2ad7bff-01cc-476a-956f-a6cbc3d7584f",
+      "name": "Hot"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fbd93e06-55e0-4a4a-9865-0e4a2f265fec",
+              "name": "company",
+              "value": "NorthWind Fiber Solutions",
+              "type": "string"
+            },
+            {
+              "id": "50facfe2-78e2-4ccb-a31e-e18d895ff085",
+              "name": "industry",
+              "value": "Telecommunications",
+              "type": "string"
+            },
+            {
+              "id": "bfd7920f-4e93-4d63-9abf-fe49596ce1a6",
+              "name": "employees",
+              "value": "145",
+              "type": "string"
+            },
+            {
+              "id": "0b51bdb6-9dff-4d28-9e70-766c8f31c295",
+              "name": "revenue",
+              "value": "250000",
+              "type": "string"
+            },
+            {
+              "id": "dc5fdcb2-9511-495b-a2e9-75ece6df9bc8",
+              "name": "jobTitle",
+              "value": "VP of Network Operations",
+              "type": "string"
+            },
+            {
+              "id": "d85f7a43-0cc6-47be-b046-a2f921d9f59f",
+              "name": "leadSource",
+              "value": "Webinar - 5G infrastructure trends",
+              "type": "string"
+            },
+            {
+              "id": "31408be0-0fa9-4e2d-93b1-b4e60b287b89",
+              "name": "Notes",
+              "value": "Looking around",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [208, 0],
+      "id": "c487cf7c-a80e-4dca-b0bf-b19e8ca70a06",
+      "name": "CRM"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"company\": \"{{ $json.output.company }}\"\n  \"score\": \"{{ $json.output.score }}\"\n  \"status\": \"WARM\",\n  \"action\": \"Follow up within 3 days\"\n  \"reason\": \"{{ $json.output.reason }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1248, 0],
+      "id": "a9801ca5-f9bb-431d-a48b-ab60837220fd",
+      "name": "Warm"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"company\": \"{{ $json.output.company }}\"\n  \"score\": \"{{ $json.output.score }}\"\n  \"status\": \"COLD\",\n  \"action\": \"Add to nurture campaign\"\n  \"reason\": \"{{ $json.output.reason }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1248, 192],
+      "id": "c3d48377-5a34-416d-836f-6a7826524314",
+      "name": "Cold"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_SLACK_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"🔥 Hot lead: {{ $json.company }} (score: {{ $json.score }}) — {{ $json.reason }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [1456, -176],
+      "id": "3abf66fc-d227-4b83-ae24-60d37f24f6eb",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_URL",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Warm",
+          "cachedResultUrl": "YOUR_GOOGLE_SHEET_URL"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Company": "={{ $json.company }}",
+            "Score": "={{ $json.score }}",
+            "Reason": "={{ $json.reason }}",
+            "Status": "Warm",
+            "Follow-Up Date": "={{ $now.plus({ days: 3 }).toFormat('yyyy-MM-dd') }}"
+          },
+          "matchingColumns": ["Company"],
+          "schema": [
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Score",
+              "displayName": "Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Follow-Up Date",
+              "displayName": "Follow-Up Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1456, 0],
+      "id": "baee9e5e-b612-4153-93f3-1e819eb50903",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OG2HMO0iXwx8AG79",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_URL",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2014153923,
+          "mode": "list",
+          "cachedResultName": "Cold",
+          "cachedResultUrl": "YOUR_GOOGLE_SHEET_URL"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Company": "={{ $json.company }}",
+            "Score": "={{ $json.score }}",
+            "Reason": "={{ $json.reason }}",
+            "Status": "Cold",
+            "Follow-Up Date": "={{ $now.toFormat('yyyy-MM-dd') }}"
+          },
+          "matchingColumns": ["Company"],
+          "schema": [
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Score",
+              "displayName": "Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Follow-Up Date",
+              "displayName": "Follow-Up Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1456, 192],
+      "id": "ab66bbe3-247f-4631-a5dc-b836c7041fcb",
+      "name": "Append or update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OG2HMO0iXwx8AG79",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_SLACK_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"⚠️ Lead scoring issue — manual review needed.\\nCompany: {{ $json.output.company }}\\nRaw score received: {{ $json.output.score }}\\nReason given: {{ $json.output.reason }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [992, 304],
+      "id": "0b9d7e5d-030f-4a36-9a3a-c21c0dd90ffc",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4095a846-de50-40d5-91e9-ca6eaecff1c6",
+              "leftValue": "={{ $json.company }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "97e14d48-3049-4494-9363-387f30e50e30",
+              "leftValue": "={{ $json.industry }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "e1e034c8-ebfa-49b7-93b3-cfb93196b276",
+              "leftValue": "={{ $json.employees }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "14453473-6494-4842-aded-4b1f5b4ec58c",
+              "leftValue": "={{ $json.leadSource }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "ce4218ca-7f85-472f-9e46-8335e895ac58",
+              "leftValue": "={{ $json.jobTitle }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [416, 0],
+      "id": "a2589078-aa8a-421c-89f1-efaf557e2fd7",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Hot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Warm",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cold",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hot": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Warm": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cold": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b9390212-624f-439e-bc8c-1293a28c5f11",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "09341c744eaca3ab0e091204be891f7bc82286cfac3e6e570e9c63ddc394a08f"
+  },
+  "nodeGroups": [],
+  "id": "iFFNGQEUnBe57Vwo",
+  "tags": []
+}
