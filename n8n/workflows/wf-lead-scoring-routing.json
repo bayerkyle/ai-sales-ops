@@ -5,7 +5,10 @@
       "parameters": {},
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [0, 0],
+      "position": [
+        -816,
+        32
+      ],
       "id": "51176817-f121-4efb-aef3-02630d77e50b",
       "name": "When clicking ‘Execute workflow’"
     },
@@ -18,7 +21,10 @@
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
-      "position": [624, -112],
+      "position": [
+        624,
+        -112
+      ],
       "id": "67c993bb-ba7a-40f5-a0e4-057a734401f3",
       "name": "AI Agent"
     },
@@ -28,7 +34,10 @@
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.1,
-      "position": [624, 96],
+      "position": [
+        624,
+        96
+      ],
       "id": "de6dd616-680c-4609-a0f6-8836103342b7",
       "name": "Google Gemini Chat Model",
       "credentials": {
@@ -44,7 +53,10 @@
       },
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
-      "position": [768, 96],
+      "position": [
+        768,
+        96
+      ],
       "id": "97de115a-ece3-4de9-bda2-45ef33c275d1",
       "name": "Structured Output Parser"
     },
@@ -136,7 +148,10 @@
       },
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.4,
-      "position": [976, -16],
+      "position": [
+        976,
+        -16
+      ],
       "id": "a96653ce-9a85-48c3-ac5a-ea5d0bc27c65",
       "name": "Switch"
     },
@@ -148,7 +163,10 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [1248, -176],
+      "position": [
+        1248,
+        -176
+      ],
       "id": "c2ad7bff-01cc-476a-956f-a6cbc3d7584f",
       "name": "Hot"
     },
@@ -159,13 +177,25 @@
             {
               "id": "fbd93e06-55e0-4a4a-9865-0e4a2f265fec",
               "name": "company",
-              "value": "NorthWind Fiber Solutions",
+              "value": "Acme Corp",
               "type": "string"
             },
             {
               "id": "50facfe2-78e2-4ccb-a31e-e18d895ff085",
               "name": "industry",
               "value": "Telecommunications",
+              "type": "string"
+            },
+            {
+              "id": "54133879-9eee-4a5b-b2cc-0721b9217e2f",
+              "name": "contactName",
+              "value": "John Smith",
+              "type": "string"
+            },
+            {
+              "id": "d84d6fa3-f53e-4c98-a3b2-85a8d2d0bdc3",
+              "name": "contactInfo",
+              "value": "northwindfs@gmail.com",
               "type": "string"
             },
             {
@@ -204,7 +234,10 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [208, 0],
+      "position": [
+        -608,
+        32
+      ],
       "id": "c487cf7c-a80e-4dca-b0bf-b19e8ca70a06",
       "name": "CRM"
     },
@@ -216,7 +249,10 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [1248, 0],
+      "position": [
+        1248,
+        0
+      ],
       "id": "a9801ca5-f9bb-431d-a48b-ab60837220fd",
       "name": "Warm"
     },
@@ -228,7 +264,10 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [1248, 192],
+      "position": [
+        1248,
+        192
+      ],
       "id": "c3d48377-5a34-416d-836f-6a7826524314",
       "name": "Cold"
     },
@@ -243,7 +282,10 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [1456, -176],
+      "position": [
+        1456,
+        -176
+      ],
       "id": "3abf66fc-d227-4b83-ae24-60d37f24f6eb",
       "name": "HTTP Request"
     },
@@ -252,7 +294,7 @@
         "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_URL",
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit?gid=0#gid=0",
           "mode": "url"
         },
         "sheetName": {
@@ -260,7 +302,7 @@
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Warm",
-          "cachedResultUrl": "YOUR_GOOGLE_SHEET_URL"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=0"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -271,7 +313,9 @@
             "Status": "Warm",
             "Follow-Up Date": "={{ $now.plus({ days: 3 }).toFormat('yyyy-MM-dd') }}"
           },
-          "matchingColumns": ["Company"],
+          "matchingColumns": [
+            "Company"
+          ],
           "schema": [
             {
               "id": "Company",
@@ -327,7 +371,10 @@
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [1456, 0],
+      "position": [
+        1456,
+        0
+      ],
       "id": "baee9e5e-b612-4153-93f3-1e819eb50903",
       "name": "Append or update row in sheet",
       "credentials": {
@@ -342,7 +389,7 @@
         "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_URL",
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit?gid=0#gid=0",
           "mode": "url"
         },
         "sheetName": {
@@ -350,7 +397,7 @@
           "value": 2014153923,
           "mode": "list",
           "cachedResultName": "Cold",
-          "cachedResultUrl": "YOUR_GOOGLE_SHEET_URL"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=2014153923"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -361,7 +408,9 @@
             "Status": "Cold",
             "Follow-Up Date": "={{ $now.toFormat('yyyy-MM-dd') }}"
           },
-          "matchingColumns": ["Company"],
+          "matchingColumns": [
+            "Company"
+          ],
           "schema": [
             {
               "id": "Company",
@@ -421,7 +470,10 @@
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [1456, 192],
+      "position": [
+        1456,
+        192
+      ],
       "id": "ab66bbe3-247f-4631-a5dc-b836c7041fcb",
       "name": "Append or update row in sheet1",
       "credentials": {
@@ -442,7 +494,10 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [992, 304],
+      "position": [
+        992,
+        304
+      ],
       "id": "0b9d7e5d-030f-4a36-9a3a-c21c0dd90ffc",
       "name": "HTTP Request1"
     },
@@ -505,6 +560,26 @@
                 "operation": "notEmpty",
                 "singleValue": true
               }
+            },
+            {
+              "id": "3a0522f5-9ea8-4372-a9c2-11aca8e4cc33",
+              "leftValue": "={{ $json.contactName }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "8e3d4155-47ba-4a51-81ca-5ed4c59cbb93",
+              "leftValue": "={{ $json.contactInfo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
             }
           ],
           "combinator": "and"
@@ -513,9 +588,90 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [416, 0],
+      "position": [
+        -400,
+        32
+      ],
       "id": "a2589078-aa8a-421c-89f1-efaf557e2fd7",
       "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Input: current item's fields + array of existing leads from \"All Leads\" tab\nconst lead = $('If').item.json;\nconst existingLeads = $('Read All Leads').all().map(i => i.json);\n\nfunction normalize(str) {\n  return (str || '')\n    .toString()\n    .toLowerCase()\n    .trim()\n    .replace(/\\b(inc|llc|corp|co|ltd)\\b\\.?/g, '')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction normalizePhone(str) {\n  return (str || '').toString().replace(/\\D/g, '');\n}\n\nconst leadCompany = normalize(lead.company);\nconst leadName = normalize(lead.contactName);\nconst leadContact = lead.contactInfo?.includes('@')\n  ? lead.contactInfo.toLowerCase().trim()\n  : normalizePhone(lead.contactInfo);\n\nlet matches = [];\n\nfor (const existing of existingLeads) {\n  const reasons = [];\n\n  if (leadCompany && normalize(existing.company) === leadCompany) {\n    reasons.push('company name');\n  }\n  if (leadName && normalize(existing.contactName) === leadName) {\n    reasons.push('contact name');\n  }\n  const existingContact = existing.contactInfo?.includes('@')\n    ? existing.contactInfo.toLowerCase().trim()\n    : normalizePhone(existing.contactInfo);\n  if (leadContact && existingContact === leadContact) {\n    reasons.push('contact info');\n  }\n\n  if (reasons.length > 0) {\n    matches.push({ existingLead: existing.company, matchedOn: reasons });\n  }\n}\n\nreturn [{\n  json: {\n    ...lead,\n    isDuplicate: matches.length > 0,\n    duplicateMatches: matches,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        16,
+        -80
+      ],
+      "id": "17605796-5e24-4844-bd5b-ef3bce566ce8",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1646775953,
+          "mode": "list",
+          "cachedResultName": "All Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=1646775953"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -192,
+        -64
+      ],
+      "id": "bb061850-fd89-44dc-9c54-a5e9c76b80a7",
+      "name": "Read All Leads",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OG2HMO0iXwx8AG79",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9ee94bc3-605f-4cf0-980d-95a9c393a837",
+              "leftValue": "={{ $json.isDuplicate }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        -80
+      ],
+      "id": "1fb0f197-9f36-4b02-b235-936ed07bda05",
+      "name": "Is Duplicate?"
     }
   ],
   "pinData": {},
@@ -644,7 +800,7 @@
       "main": [
         [
           {
-            "node": "AI Agent",
+            "node": "Read All Leads",
             "type": "main",
             "index": 0
           }
@@ -652,6 +808,46 @@
         [
           {
             "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read All Leads": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Is Duplicate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Duplicate?": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
             "type": "main",
             "index": 0
           }
@@ -665,7 +861,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "b9390212-624f-439e-bc8c-1293a28c5f11",
+  "versionId": "f4efad7d-03f8-4dcb-86e2-c701cc52a62c",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "09341c744eaca3ab0e091204be891f7bc82286cfac3e6e570e9c63ddc394a08f"
